@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="es">
 
@@ -25,7 +25,7 @@
 
         .sidebar h3 {
             font-size: 22px;
-            margin-bottom: 35px;
+            margin-bottom: 20px;
         }
 
         .contenido {
@@ -41,7 +41,6 @@
         .comprobante {
             width: 130px;
             border-radius: 8px;
-            cursor: pointer;
             border: 1px solid #ddd;
         }
 
@@ -57,6 +56,33 @@
             box-shadow: 0 3px 12px rgba(0,0,0,.05);
         }
 
+        .menu-admin {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 7px;
+            font-size: 16px;
+        }
+
+        .menu-admin:hover,
+        .menu-admin.activo {
+            background: #33477d;
+            color: white;
+        }
+
+        .vista-admin {
+            display: none;
+        }
+
+        .vista-admin.activa {
+            display: block;
+        }
+
         #contenidoAdmin {
             display: none;
         }
@@ -64,6 +90,33 @@
         #loginPanel {
             max-width: 450px;
             margin: 80px auto;
+        }
+
+        .tabla-pagos {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        .tabla-pagos th {
+            background: #172554;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .tabla-pagos td {
+            vertical-align: middle;
+        }
+
+        @media (max-width: 767px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .contenido {
+                padding: 20px 12px;
+            }
         }
     </style>
 
@@ -134,6 +187,8 @@
 
     <div class="row">
 
+        <!-- MENÚ LATERAL -->
+
         <aside class="col-md-3 col-lg-2 sidebar">
 
             <h3>🛒 TechStore</h3>
@@ -142,13 +197,21 @@
 
             <hr>
 
-            <p>📊 Resumen</p>
+            <button class="menu-admin activo" data-vista="vistaResumen">
+                📊 Resumen
+            </button>
 
-            <p>📦 Pedidos</p>
+            <button class="menu-admin" data-vista="vistaPedidos">
+                📦 Pedidos
+            </button>
 
-            <p>💳 Pagos</p>
+            <button class="menu-admin" data-vista="vistaPagos">
+                💳 Pagos
+            </button>
 
-            <p>⚙️ Administración</p>
+            <button class="menu-admin" data-vista="vistaAdministracion">
+                ⚙️ Administración
+            </button>
 
             <hr>
 
@@ -171,16 +234,18 @@
         </aside>
 
 
+        <!-- CONTENIDO PRINCIPAL -->
+
         <main class="col-md-9 col-lg-10 contenido">
 
-            <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
 
                 <div>
 
-                    <h2>Panel de Administración</h2>
+                    <h2 id="tituloVista">📊 Resumen</h2>
 
                     <p class="text-muted">
-                        Bienvenido al sistema de gestión de TechStore Perú.
+                        Sistema de gestión de TechStore Perú.
                     </p>
 
                 </div>
@@ -189,61 +254,180 @@
                     class="btn btn-primary"
                     onclick="cargarPedidos()">
 
-                    🔄 Actualizar pedidos
+                    🔄 Actualizar información
 
                 </button>
 
             </div>
 
 
-            <!-- ESTADÍSTICAS -->
-
-            <div class="row mt-4 g-3">
-
-                <div class="col-md-4">
-
-                    <div class="card tarjeta p-4">
-
-                        <h6>Total de pedidos</h6>
-
-                        <h2 id="cantidadPedidos">0</h2>
-
-                    </div>
-
-                </div>
-
-                <div class="col-md-4">
-
-                    <div class="card tarjeta p-4">
-
-                        <h6>Pendientes</h6>
-
-                        <h2 id="cantidadPendientes">0</h2>
-
-                    </div>
-
-                </div>
-
-                <div class="col-md-4">
-
-                    <div class="card tarjeta p-4">
-
-                        <h6>Aprobados</h6>
-
-                        <h2 id="cantidadAprobados">0</h2>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <h3 class="mt-5 mb-3">📦 Pedidos recibidos</h3>
-
             <div id="mensajePedidos"></div>
 
-            <div id="listaPedidos"></div>
+
+            <!-- VISTA RESUMEN -->
+
+            <section id="vistaResumen" class="vista-admin activa">
+
+                <h4 class="mb-3">Resumen general</h4>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+
+                        <div class="card tarjeta p-4">
+
+                            <h6>Total de pedidos</h6>
+
+                            <h2 id="cantidadPedidos">0</h2>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="card tarjeta p-4">
+
+                            <h6>Pendientes</h6>
+
+                            <h2 id="cantidadPendientes">0</h2>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="card tarjeta p-4">
+
+                            <h6>Aprobados</h6>
+
+                            <h2 id="cantidadAprobados">0</h2>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card tarjeta p-4 mt-4">
+
+                    <h5>Bienvenido al panel administrativo</h5>
+
+                    <p class="text-muted mb-0">
+                        Desde este panel puedes controlar las compras,
+                        revisar los pagos y administrar los pedidos
+                        registrados en TechStore Perú.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- VISTA PEDIDOS -->
+
+            <section id="vistaPedidos" class="vista-admin">
+
+                <h4 class="mb-3">📦 Pedidos recibidos</h4>
+
+                <div id="listaPedidos"></div>
+
+            </section>
+
+
+            <!-- VISTA PAGOS -->
+
+            <section id="vistaPagos" class="vista-admin">
+
+                <h4 class="mb-3">💳 Gestión de pagos</h4>
+
+                <div class="table-responsive tabla-pagos">
+
+                    <table class="table table-hover mb-0">
+
+                        <thead>
+
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Cliente</th>
+                                <th>Método</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th>Comprobante</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="listaPagos">
+
+                            <tr>
+                                <td colspan="6" class="text-center p-4">
+                                    Cargando pagos...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- VISTA ADMINISTRACIÓN -->
+
+            <section id="vistaAdministracion" class="vista-admin">
+
+                <h4 class="mb-3">⚙️ Administración</h4>
+
+                <div class="card tarjeta p-4">
+
+                    <h5>Información del administrador</h5>
+
+                    <hr>
+
+                    <p>
+                        <strong>Correo:</strong>
+                        <span id="correoAdministrador"></span>
+                    </p>
+
+                    <p>
+                        <strong>Rol:</strong>
+                        Administrador principal
+                    </p>
+
+                    <p>
+                        <strong>Estado:</strong>
+                        <span class="badge bg-success">Sesión activa</span>
+                    </p>
+
+                    <p>
+                        <strong>Sistema:</strong>
+                        TechStore Perú
+                    </p>
+
+                    <hr>
+
+                    <h5>Opciones de cuenta</h5>
+
+                    <p class="text-muted">
+                        Puedes cerrar tu sesión administrativa cuando
+                        termines de gestionar la tienda.
+                    </p>
+
+                    <button
+                        class="btn btn-danger"
+                        onclick="cerrarSesion()">
+
+                        Cerrar sesión
+
+                    </button>
+
+                </div>
+
+            </section>
 
         </main>
 
@@ -313,6 +497,62 @@
     }
 
 
+    // CAMBIAR ENTRE LAS VISTAS DEL MENÚ.
+
+    function cambiarVista(idVista) {
+
+        const vistas = document.querySelectorAll(".vista-admin");
+
+        vistas.forEach(vista => {
+            vista.classList.remove("activa");
+        });
+
+        const botones = document.querySelectorAll(".menu-admin");
+
+        botones.forEach(boton => {
+            boton.classList.remove("activo");
+        });
+
+        const vistaSeleccionada = document.getElementById(idVista);
+
+        if (!vistaSeleccionada) return;
+
+        vistaSeleccionada.classList.add("activa");
+
+        const botonSeleccionado = document.querySelector(
+            `.menu-admin[data-vista="${idVista}"]`
+        );
+
+        if (botonSeleccionado) {
+            botonSeleccionado.classList.add("activo");
+        }
+
+        const titulos = {
+            vistaResumen: "📊 Resumen",
+            vistaPedidos: "📦 Pedidos",
+            vistaPagos: "💳 Pagos",
+            vistaAdministracion: "⚙️ Administración"
+        };
+
+        document.getElementById("tituloVista").textContent =
+            titulos[idVista] || "Administración";
+
+    }
+
+
+    // ACTIVAR BOTONES DEL MENÚ.
+
+    document.querySelectorAll(".menu-admin").forEach(boton => {
+
+        boton.addEventListener("click", function() {
+
+            cambiarVista(this.dataset.vista);
+
+        });
+
+    });
+
+
     // MOSTRAR PANEL.
 
     function mostrarPanel() {
@@ -360,7 +600,8 @@
 
             if (error) throw error;
 
-            if (data.user.email.toLowerCase() !== CORREO_ADMIN.toLowerCase()) {
+            if (!data.user.email ||
+                data.user.email.toLowerCase() !== CORREO_ADMIN.toLowerCase()) {
 
                 await supabaseClient.auth.signOut();
 
@@ -415,7 +656,11 @@
 
         }
 
+        document.getElementById("correoAdministrador").textContent = correo;
+
         mostrarPanel();
+
+        cambiarVista("vistaResumen");
 
         await cargarPedidos();
 
@@ -430,7 +675,15 @@
 
         contenedor.innerHTML = "";
 
-        mostrarMensajePedidos("Cargando pedidos...");
+        document.getElementById("listaPagos").innerHTML = `
+            <tr>
+                <td colspan="6" class="text-center p-4">
+                    Cargando pagos...
+                </td>
+            </tr>
+        `;
+
+        mostrarMensajePedidos("Cargando información...");
 
         try {
 
@@ -469,7 +722,7 @@
             pedidos = data || [];
 
 
-            // ENLACES TEMPORALES PARA COMPROBANTES PRIVADOS.
+            // GENERAR ENLACES TEMPORALES DE COMPROBANTES.
 
             for (const pedido of pedidos) {
 
@@ -502,6 +755,8 @@
 
             mostrarPedidos();
 
+            mostrarPagos();
+
             document.getElementById("mensajePedidos").innerHTML = "";
 
             if (pedidos.length === 0) {
@@ -518,8 +773,12 @@
 
             actualizarResumen();
 
+            mostrarPedidos();
+
+            mostrarPagos();
+
             mostrarMensajePedidos(
-                "No se pudieron cargar los pedidos. Detalle: " + error.message,
+                "No se pudo cargar la información. Detalle: " + error.message,
                 "danger"
             );
 
@@ -561,7 +820,6 @@
         const contenedor = document.getElementById("listaPedidos");
 
         contenedor.innerHTML = "";
-
 
         if (pedidos.length === 0) {
 
@@ -644,11 +902,17 @@
 
                         <p><strong>Comprobante:</strong></p>
 
-                        <img
-                            src="${escaparHTML(pedido.urlComprobante)}"
-                            class="comprobante"
-                            alt="Comprobante de pago"
-                            onclick="verComprobante('${escaparHTML(pedido.numero_pedido)}')">
+                        <a
+                            href="${escaparHTML(pedido.urlComprobante)}"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            <img
+                                src="${escaparHTML(pedido.urlComprobante)}"
+                                class="comprobante"
+                                alt="Comprobante de pago">
+
+                        </a>
 
                     </div>
 
@@ -788,6 +1052,136 @@
     }
 
 
+    // MOSTRAR PAGOS.
+
+    function mostrarPagos() {
+
+        const contenedor = document.getElementById("listaPagos");
+
+        contenedor.innerHTML = "";
+
+        let cantidadPagos = 0;
+
+        pedidos.forEach(pedido => {
+
+            const cliente = pedido.clientes || {};
+
+            const pagos = Array.isArray(pedido.pagos)
+                ? pedido.pagos
+                : pedido.pagos ? [pedido.pagos] : [];
+
+            pagos.forEach(pago => {
+
+                cantidadPagos++;
+
+                const estado = estadoNormalizado(pago.estado);
+
+                let color = "warning";
+
+                let textoEstado = pago.estado || "Pendiente";
+
+                if (estado === "aprobado") {
+
+                    color = "success";
+
+                    textoEstado = "Aprobado";
+
+                } else if (estado === "rechazado") {
+
+                    color = "danger";
+
+                    textoEstado = "Rechazado";
+
+                }
+
+                const clienteNombre =
+                    `${cliente.nombres || ""} ${cliente.apellidos || ""}`.trim()
+                    || "No registrado";
+
+                const pedidoComprobante = pedido.urlComprobante;
+
+                let comprobante = `
+                    <span class="text-muted">No adjuntado</span>
+                `;
+
+                if (pedidoComprobante) {
+
+                    comprobante = `
+                        <a
+                            href="${escaparHTML(pedidoComprobante)}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-outline-primary btn-sm">
+
+                            Ver comprobante
+
+                        </a>
+                    `;
+
+                } else if (pago.comprobante_url) {
+
+                    comprobante = `
+                        <span class="text-warning">
+                            No disponible
+                        </span>
+                    `;
+
+                }
+
+                contenedor.innerHTML += `
+
+                    <tr>
+
+                        <td>
+                            ${escaparHTML(pedido.numero_pedido)}
+                        </td>
+
+                        <td>
+                            ${escaparHTML(clienteNombre)}
+                        </td>
+
+                        <td>
+                            ${escaparHTML(pago.metodo_pago || "No registrado")}
+                        </td>
+
+                        <td>
+                            S/ ${Number(pedido.total || 0).toFixed(2)}
+                        </td>
+
+                        <td>
+                            <span class="badge bg-${color}">
+                                ${escaparHTML(textoEstado)}
+                            </span>
+                        </td>
+
+                        <td>
+                            ${comprobante}
+                        </td>
+
+                    </tr>
+
+                `;
+
+            });
+
+        });
+
+
+        if (cantidadPagos === 0) {
+
+            contenedor.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center p-4">
+                        No hay pagos registrados.
+                    </td>
+                </tr>
+            `;
+
+        }
+
+    }
+
+
     // APROBAR O RECHAZAR PEDIDOS.
 
     async function cambiarEstado(numero, estado) {
@@ -859,31 +1253,6 @@
     }
 
 
-    // VER COMPROBANTE.
-
-    function verComprobante(numero) {
-
-        const pedido = pedidos.find(
-            p => p.numero_pedido === numero
-        );
-
-        if (!pedido || !pedido.urlComprobante) {
-
-            alert("No se encontró el comprobante.");
-
-            return;
-
-        }
-
-        window.open(
-            pedido.urlComprobante,
-            "_blank",
-            "noopener"
-        );
-
-    }
-
-
     // CERRAR SESIÓN.
 
     async function cerrarSesion() {
@@ -902,6 +1271,8 @@
 
         document.getElementById("listaPedidos").innerHTML = "";
 
+        document.getElementById("listaPagos").innerHTML = "";
+
         mostrarLogin();
 
     }
@@ -915,3 +1286,4 @@
 
 </body>
 </html>
+```
