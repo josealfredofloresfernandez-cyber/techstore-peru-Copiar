@@ -1,0 +1,917 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Administración - TechStore Perú</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f1f4f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            background: #172554;
+            color: white;
+            min-height: 100vh;
+            padding: 25px;
+        }
+
+        .sidebar h3 {
+            font-size: 22px;
+            margin-bottom: 35px;
+        }
+
+        .contenido {
+            padding: 35px;
+        }
+
+        .tarjeta {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+        }
+
+        .comprobante {
+            width: 130px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+        }
+
+        .estado {
+            font-weight: bold;
+        }
+
+        .pedido {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        #contenidoAdmin {
+            display: none;
+        }
+
+        #loginPanel {
+            max-width: 450px;
+            margin: 80px auto;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<!-- INICIO DE SESIÓN -->
+
+<div class="container" id="loginPanel">
+
+    <div class="card tarjeta p-4">
+
+        <h2 class="text-center mb-3">🔐 Administrador</h2>
+
+        <p class="text-muted text-center">
+            Ingresa para gestionar los pedidos de TechStore Perú.
+        </p>
+
+        <form id="formLogin">
+
+            <div class="mb-3">
+
+                <label class="form-label">Correo electrónico</label>
+
+                <input
+                    type="email"
+                    id="correoLogin"
+                    class="form-control"
+                    value="josealfredofloresfernandez@gmail.com"
+                    required>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">Contraseña</label>
+
+                <input
+                    type="password"
+                    id="passwordLogin"
+                    class="form-control"
+                    required>
+
+            </div>
+
+            <button
+                type="submit"
+                id="btnLogin"
+                class="btn btn-primary w-100">
+
+                Iniciar sesión
+
+            </button>
+
+            <div id="mensajeLogin" class="mt-3"></div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- PANEL ADMINISTRATIVO -->
+
+<div class="container-fluid" id="contenidoAdmin">
+
+    <div class="row">
+
+        <aside class="col-md-3 col-lg-2 sidebar">
+
+            <h3>🛒 TechStore</h3>
+
+            <p>Panel de administración</p>
+
+            <hr>
+
+            <p>📊 Resumen</p>
+
+            <p>📦 Pedidos</p>
+
+            <p>💳 Pagos</p>
+
+            <p>⚙️ Administración</p>
+
+            <hr>
+
+            <a href="historial.html" class="btn btn-outline-light w-100 mb-2">
+                📋 Historial de compras
+            </a>
+
+            <a href="index.html" class="btn btn-outline-light w-100 mb-2">
+                Volver a la tienda
+            </a>
+
+            <button
+                class="btn btn-danger w-100"
+                onclick="cerrarSesion()">
+
+                Cerrar sesión
+
+            </button>
+
+        </aside>
+
+
+        <main class="col-md-9 col-lg-10 contenido">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+                <div>
+
+                    <h2>Panel de Administración</h2>
+
+                    <p class="text-muted">
+                        Bienvenido al sistema de gestión de TechStore Perú.
+                    </p>
+
+                </div>
+
+                <button
+                    class="btn btn-primary"
+                    onclick="cargarPedidos()">
+
+                    🔄 Actualizar pedidos
+
+                </button>
+
+            </div>
+
+
+            <!-- ESTADÍSTICAS -->
+
+            <div class="row mt-4 g-3">
+
+                <div class="col-md-4">
+
+                    <div class="card tarjeta p-4">
+
+                        <h6>Total de pedidos</h6>
+
+                        <h2 id="cantidadPedidos">0</h2>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card tarjeta p-4">
+
+                        <h6>Pendientes</h6>
+
+                        <h2 id="cantidadPendientes">0</h2>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card tarjeta p-4">
+
+                        <h6>Aprobados</h6>
+
+                        <h2 id="cantidadAprobados">0</h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <h3 class="mt-5 mb-3">📦 Pedidos recibidos</h3>
+
+            <div id="mensajePedidos"></div>
+
+            <div id="listaPedidos"></div>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<!-- LIBRERÍAS SUPABASE -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+
+
+<script>
+
+    const CORREO_ADMIN = "josealfredofloresfernandez@gmail.com";
+
+    let pedidos = [];
+
+
+    // PROTEGER TEXTO MOSTRADO EN HTML.
+
+    function escaparHTML(valor) {
+
+        return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[caracter]);
+
+    }
+
+
+    function estadoNormalizado(estado) {
+
+        return String(estado || "")
+            .trim()
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+
+    }
+
+
+    function mostrarMensajeLogin(mensaje) {
+
+        document.getElementById("mensajeLogin").innerHTML = `
+            <div class="alert alert-danger">
+                ${escaparHTML(mensaje)}
+            </div>
+        `;
+
+    }
+
+
+    function mostrarMensajePedidos(mensaje, tipo = "info") {
+
+        document.getElementById("mensajePedidos").innerHTML = `
+            <div class="alert alert-${tipo}">
+                ${escaparHTML(mensaje)}
+            </div>
+        `;
+
+    }
+
+
+    // MOSTRAR PANEL.
+
+    function mostrarPanel() {
+
+        document.getElementById("loginPanel").style.display = "none";
+
+        document.getElementById("contenidoAdmin").style.display = "block";
+
+    }
+
+
+    function mostrarLogin() {
+
+        document.getElementById("loginPanel").style.display = "block";
+
+        document.getElementById("contenidoAdmin").style.display = "none";
+
+        pedidos = [];
+
+    }
+
+
+    // INICIAR SESIÓN.
+
+    document.getElementById("formLogin").addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const correo = document.getElementById("correoLogin").value.trim();
+
+        const password = document.getElementById("passwordLogin").value;
+
+        const boton = document.getElementById("btnLogin");
+
+        boton.disabled = true;
+
+        boton.textContent = "Ingresando...";
+
+        try {
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email: correo,
+                password: password
+            });
+
+            if (error) throw error;
+
+            if (data.user.email.toLowerCase() !== CORREO_ADMIN.toLowerCase()) {
+
+                await supabaseClient.auth.signOut();
+
+                throw new Error("Esta cuenta no tiene autorización.");
+
+            }
+
+            document.getElementById("passwordLogin").value = "";
+
+            await verificarSesion();
+
+        } catch (error) {
+
+            mostrarMensajeLogin(error.message || "Error al iniciar sesión.");
+
+        } finally {
+
+            boton.disabled = false;
+
+            boton.textContent = "Iniciar sesión";
+
+        }
+
+    });
+
+
+    // VERIFICAR ADMINISTRADOR.
+
+    async function verificarSesion() {
+
+        const { data, error } = await supabaseClient.auth.getSession();
+
+        if (error || !data.session) {
+
+            mostrarLogin();
+
+            return;
+
+        }
+
+        const correo = data.session.user.email || "";
+
+        if (correo.toLowerCase() !== CORREO_ADMIN.toLowerCase()) {
+
+            await supabaseClient.auth.signOut();
+
+            mostrarLogin();
+
+            mostrarMensajeLogin("No tienes autorización para entrar.");
+
+            return;
+
+        }
+
+        mostrarPanel();
+
+        await cargarPedidos();
+
+    }
+
+
+    // CARGAR PEDIDOS DESDE SUPABASE.
+
+    async function cargarPedidos() {
+
+        const contenedor = document.getElementById("listaPedidos");
+
+        contenedor.innerHTML = "";
+
+        mostrarMensajePedidos("Cargando pedidos...");
+
+        try {
+
+            const { data, error } = await supabaseClient
+                .from("pedidos")
+                .select(`
+                    id,
+                    numero_pedido,
+                    fecha,
+                    total,
+                    estado,
+                    clientes (
+                        nombres,
+                        apellidos,
+                        dni,
+                        telefono,
+                        correo,
+                        direccion
+                    ),
+                    detalle_pedidos (
+                        nombre_producto,
+                        cantidad,
+                        precio_unitario,
+                        subtotal
+                    ),
+                    pagos (
+                        metodo_pago,
+                        comprobante_url,
+                        estado
+                    )
+                `)
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+
+            pedidos = data || [];
+
+
+            // ENLACES TEMPORALES PARA COMPROBANTES PRIVADOS.
+
+            for (const pedido of pedidos) {
+
+                pedido.urlComprobante = null;
+
+                const pagos = Array.isArray(pedido.pagos)
+                    ? pedido.pagos
+                    : pedido.pagos ? [pedido.pagos] : [];
+
+                const pago = pagos[0];
+
+                if (pago && pago.comprobante_url) {
+
+                    const { data: archivo, error: errorArchivo } =
+                        await supabaseClient.storage
+                            .from("comprobantes")
+                            .createSignedUrl(pago.comprobante_url, 3600);
+
+                    if (!errorArchivo && archivo) {
+
+                        pedido.urlComprobante = archivo.signedUrl;
+
+                    }
+
+                }
+
+            }
+
+            actualizarResumen();
+
+            mostrarPedidos();
+
+            document.getElementById("mensajePedidos").innerHTML = "";
+
+            if (pedidos.length === 0) {
+
+                mostrarMensajePedidos("Todavía no hay pedidos registrados.");
+
+            }
+
+        } catch (error) {
+
+            console.error("Error al cargar pedidos:", error);
+
+            pedidos = [];
+
+            actualizarResumen();
+
+            mostrarMensajePedidos(
+                "No se pudieron cargar los pedidos. Detalle: " + error.message,
+                "danger"
+            );
+
+        }
+
+    }
+
+
+    // ACTUALIZAR ESTADÍSTICAS.
+
+    function actualizarResumen() {
+
+        const pendientes = pedidos.filter(pedido => {
+
+            return estadoNormalizado(pedido.estado) === "pendiente";
+
+        }).length;
+
+        const aprobados = pedidos.filter(pedido => {
+
+            return estadoNormalizado(pedido.estado) === "aprobado";
+
+        }).length;
+
+
+        document.getElementById("cantidadPedidos").textContent = pedidos.length;
+
+        document.getElementById("cantidadPendientes").textContent = pendientes;
+
+        document.getElementById("cantidadAprobados").textContent = aprobados;
+
+    }
+
+
+    // MOSTRAR PEDIDOS.
+
+    function mostrarPedidos() {
+
+        const contenedor = document.getElementById("listaPedidos");
+
+        contenedor.innerHTML = "";
+
+
+        if (pedidos.length === 0) {
+
+            contenedor.innerHTML = `
+                <div class="alert alert-info">
+                    Todavía no hay pedidos registrados.
+                </div>
+            `;
+
+            return;
+
+        }
+
+
+        pedidos.forEach(pedido => {
+
+            const cliente = pedido.clientes || {};
+
+            const detalles = Array.isArray(pedido.detalle_pedidos)
+                ? pedido.detalle_pedidos
+                : [];
+
+            const pagos = Array.isArray(pedido.pagos)
+                ? pedido.pagos
+                : pedido.pagos ? [pedido.pagos] : [];
+
+            const pago = pagos[0] || {};
+
+            const estado = estadoNormalizado(pedido.estado);
+
+            const esPendiente = estado === "pendiente";
+
+            let color = "warning";
+
+            let textoEstado = "Pendiente de verificación";
+
+            if (estado === "aprobado") {
+
+                color = "success";
+
+                textoEstado = "Aprobado";
+
+            } else if (estado === "rechazado") {
+
+                color = "danger";
+
+                textoEstado = "Rechazado";
+
+            }
+
+
+            const productosHTML = detalles.map(producto => `
+
+                <li>
+                    ${escaparHTML(producto.nombre_producto)}
+                    — ${Number(producto.cantidad || 0)} unidad(es)
+                    — S/ ${Number(producto.subtotal || 0).toFixed(2)}
+                </li>
+
+            `).join("");
+
+
+            const fecha = pedido.fecha
+                ? new Date(pedido.fecha).toLocaleString("es-PE")
+                : "Sin fecha";
+
+
+            let imagen = `
+                <p class="text-muted mt-3">
+                    No se adjuntó comprobante.
+                </p>
+            `;
+
+
+            if (pedido.urlComprobante) {
+
+                imagen = `
+
+                    <div class="mt-3">
+
+                        <p><strong>Comprobante:</strong></p>
+
+                        <img
+                            src="${escaparHTML(pedido.urlComprobante)}"
+                            class="comprobante"
+                            alt="Comprobante de pago"
+                            onclick="verComprobante('${escaparHTML(pedido.numero_pedido)}')">
+
+                    </div>
+
+                `;
+
+            } else if (pago.comprobante_url) {
+
+                imagen = `
+                    <p class="text-warning mt-3">
+                        No se pudo obtener el enlace del comprobante.
+                    </p>
+                `;
+
+            }
+
+
+            let botones = "";
+
+            if (esPendiente) {
+
+                botones = `
+
+                    <button
+                        class="btn btn-success btn-sm"
+                        onclick="cambiarEstado('${escaparHTML(pedido.numero_pedido)}', 'aprobado')">
+
+                        Aprobar pago
+
+                    </button>
+
+                    <button
+                        class="btn btn-danger btn-sm"
+                        onclick="cambiarEstado('${escaparHTML(pedido.numero_pedido)}', 'rechazado')">
+
+                        Rechazar pago
+
+                    </button>
+
+                `;
+
+            }
+
+
+            contenedor.innerHTML += `
+
+                <div class="pedido">
+
+                    <div class="d-flex justify-content-between flex-wrap">
+
+                        <div>
+
+                            <h5>
+                                Pedido ${escaparHTML(pedido.numero_pedido)}
+                            </h5>
+
+                            <p class="text-muted">
+                                ${escaparHTML(fecha)}
+                            </p>
+
+                        </div>
+
+                        <div>
+
+                            <span class="badge bg-${color} estado">
+                                ${textoEstado}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <h6>👤 Datos del comprador:</h6>
+
+                    <div class="bg-light p-3 rounded mb-3">
+
+                        <p>
+                            <strong>Nombres:</strong>
+                            ${escaparHTML(cliente.nombres || "No registrado")}
+                        </p>
+
+                        <p>
+                            <strong>Apellidos:</strong>
+                            ${escaparHTML(cliente.apellidos || "No registrado")}
+                        </p>
+
+                        <p>
+                            <strong>DNI:</strong>
+                            ${escaparHTML(cliente.dni || "No registrado")}
+                        </p>
+
+                        <p>
+                            <strong>Celular:</strong>
+                            ${escaparHTML(cliente.telefono || "No registrado")}
+                        </p>
+
+                        <p>
+                            <strong>Dirección:</strong>
+                            ${escaparHTML(cliente.direccion || "No registrada")}
+                        </p>
+
+                        <p class="mb-0">
+                            <strong>Correo:</strong>
+                            ${escaparHTML(cliente.correo || "No registrado")}
+                        </p>
+
+                    </div>
+
+                    <h6>🛍️ Productos:</h6>
+
+                    <ul>
+                        ${productosHTML || "<li>Sin productos registrados.</li>"}
+                    </ul>
+
+                    <p>
+                        <strong>Método de pago:</strong>
+                        ${escaparHTML(pago.metodo_pago || "No registrado")}
+                    </p>
+
+                    <h5 class="text-success">
+                        Total: S/ ${Number(pedido.total || 0).toFixed(2)}
+                    </h5>
+
+                    ${imagen}
+
+                    <div class="mt-3 d-flex gap-2 flex-wrap">
+                        ${botones}
+                    </div>
+
+                </div>
+
+            `;
+
+        });
+
+    }
+
+
+    // APROBAR O RECHAZAR PEDIDOS.
+
+    async function cambiarEstado(numero, estado) {
+
+        const texto = estado === "aprobado" ? "APROBAR" : "RECHAZAR";
+
+        const confirmar = confirm(
+            "¿Estás seguro de que deseas " + texto +
+            " el pedido " + numero + "?"
+        );
+
+        if (!confirmar) return;
+
+
+        const pedido = pedidos.find(
+            p => p.numero_pedido === numero
+        );
+
+        if (!pedido) {
+
+            alert("No se encontró el pedido.");
+
+            return;
+
+        }
+
+
+        try {
+
+            mostrarMensajePedidos("Actualizando pedido...");
+
+            const { data, error } = await supabaseClient.rpc(
+                "cambiar_estado_pedido",
+                {
+                    p_numero_pedido: numero,
+                    p_estado: estado
+                }
+            );
+
+            if (error) throw error;
+
+            if (!data || data.correcto !== true) {
+
+                throw new Error("Supabase no confirmó la actualización.");
+
+            }
+
+            alert(
+                "¡Pedido actualizado correctamente!\n\n" +
+                "Número: " + numero + "\n" +
+                "Nuevo estado: " + estado
+            );
+
+            await cargarPedidos();
+
+        } catch (error) {
+
+            console.error("Error al cambiar estado:", error);
+
+            alert(
+                "No se pudo actualizar el pedido.\n\n" +
+                "Detalle: " + error.message
+            );
+
+            await cargarPedidos();
+
+        }
+
+    }
+
+
+    // VER COMPROBANTE.
+
+    function verComprobante(numero) {
+
+        const pedido = pedidos.find(
+            p => p.numero_pedido === numero
+        );
+
+        if (!pedido || !pedido.urlComprobante) {
+
+            alert("No se encontró el comprobante.");
+
+            return;
+
+        }
+
+        window.open(
+            pedido.urlComprobante,
+            "_blank",
+            "noopener"
+        );
+
+    }
+
+
+    // CERRAR SESIÓN.
+
+    async function cerrarSesion() {
+
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+
+            alert("Error al cerrar sesión: " + error.message);
+
+            return;
+
+        }
+
+        pedidos = [];
+
+        document.getElementById("listaPedidos").innerHTML = "";
+
+        mostrarLogin();
+
+    }
+
+
+    // COMPROBAR SESIÓN AL ABRIR LA PÁGINA.
+
+    verificarSesion();
+
+</script>
+
+</body>
+</html>

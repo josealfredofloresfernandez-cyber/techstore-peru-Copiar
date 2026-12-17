@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pasarela de Pago - TechStore Perú</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .contenedor {
+            max-width: 950px;
+            margin: 50px auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .metodo {
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .metodo:has(input:checked) {
+            border-color: #0d6efd;
+            background: #eef5ff;
+        }
+
+        .metodo:hover {
+            border-color: #0d6efd;
+        }
+
+        .total {
+            font-size: 27px;
+            font-weight: bold;
+            color: #198754;
+        }
+
+        .oculto {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container contenedor">
+
+    <div class="text-center mb-4">
+        <h1>💳 Pasarela de Pago</h1>
+        <p class="text-muted">TechStore Perú - Pago seguro y sencillo</p>
+    </div>
+
+    <div class="panel">
+
+        <h3>1. Resumen de tu compra</h3>
+        <hr>
+
+        <div id="resumenProductos"></div>
+
+        <div class="text-end mt-4">
+            <h3 class="total" id="totalCompra">Total: S/ 0.00</h3>
+        </div>
+
+        <hr class="my-4">
+
+        <h3>2. Datos del comprador</h3>
+
+        <form id="formularioPago">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Nombres</label>
+                    <input type="text" id="nombres" class="form-control"
+                           placeholder="Ingresa tus nombres" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Apellidos</label>
+                    <input type="text" id="apellidos" class="form-control"
+                           placeholder="Ingresa tus apellidos" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">DNI</label>
+                    <input type="text" id="dni" class="form-control"
+                           placeholder="8 dígitos" maxlength="8"
+                           pattern="[0-9]{8}" inputmode="numeric" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Celular</label>
+                    <input type="tel" id="celular" class="form-control"
+                           placeholder="Número de celular" maxlength="9"
+                           pattern="9[0-9]{8}" inputmode="numeric" required>
+                </div>
+
+                <div class="col-12 mb-3">
+                    <label class="form-label">Dirección de entrega</label>
+                    <input type="text" id="direccion" class="form-control"
+                           placeholder="Ejemplo: Jr. Lima 123, Puno" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Ciudad</label>
+                    <input type="text" id="ciudad" class="form-control"
+                           placeholder="Ejemplo: Puno" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Correo electrónico</label>
+                    <input type="email" id="correo" class="form-control"
+                           placeholder="correo@ejemplo.com" required>
+                </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <h3>3. Selecciona tu método de pago</h3>
+
+            <label class="metodo d-flex align-items-center gap-3">
+                <input type="radio" name="metodoPago" value="Yape" required>
+                <div>
+                    <h5 class="mb-1">📱 Yape</h5>
+                    <span class="text-muted">Pago mediante billetera digital</span>
+                </div>
+            </label>
+
+            <label class="metodo d-flex align-items-center gap-3">
+                <input type="radio" name="metodoPago" value="Plin">
+                <div>
+                    <h5 class="mb-1">📲 Plin</h5>
+                    <span class="text-muted">Pago mediante billetera digital</span>
+                </div>
+            </label>
+
+            <label class="metodo d-flex align-items-center gap-3">
+                <input type="radio" name="metodoPago" value="Tarjeta">
+                <div>
+                    <h5 class="mb-1">💳 Tarjeta bancaria</h5>
+                    <span class="text-muted">Visa o Mastercard</span>
+                </div>
+            </label>
+
+            <label class="metodo d-flex align-items-center gap-3">
+                <input type="radio" name="metodoPago" value="Transferencia">
+                <div>
+                    <h5 class="mb-1">🏦 Transferencia bancaria</h5>
+                    <span class="text-muted">Transferencia a cuenta bancaria</span>
+                </div>
+            </label>
+
+            <div id="instrucciones" class="alert alert-info mt-4 oculto"></div>
+
+            <div class="d-grid gap-2 mt-4">
+
+                <button type="submit" id="btnConfirmar"
+                        class="btn btn-success btn-lg">
+                    Confirmar pedido
+                </button>
+
+                <a href="carrito.html" class="btn btn-outline-secondary">
+                    ← Regresar al carrito
+                </a>
+
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- Librería y conexión de Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+
+<script>
+
+    const carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
+    const resumen = document.getElementById("resumenProductos");
+    const formulario = document.getElementById("formularioPago");
+    const instrucciones = document.getElementById("instrucciones");
+    const botonConfirmar = document.getElementById("btnConfirmar");
+
+    let total = 0;
+
+    function obtenerPrecio(producto) {
+        return parseFloat(
+            String(producto.precio).replace(/[^\d.-]/g, "")
+        ) || 0;
+    }
+
+    function mostrarResumen() {
+
+        resumen.innerHTML = "";
+        total = 0;
+
+        if (carrito.length === 0) {
+
+            resumen.innerHTML = `
+                <div class="alert alert-warning">
+                    No tienes productos en tu carrito.
+                    <a href="index.html">Regresar a la tienda</a>
+                </div>
+            `;
+
+            formulario.classList.add("oculto");
+            document.getElementById("totalCompra").textContent =
+                "Total: S/ 0.00";
+
+            return;
+        }
+
+        carrito.forEach(producto => {
+
+            const precio = obtenerPrecio(producto);
+            total += precio;
+
+            resumen.innerHTML += `
+                <div class="d-flex justify-content-between border-bottom py-3">
+                    <span>${producto.nombre}</span>
+                    <strong>S/ ${precio.toFixed(2)}</strong>
+                </div>
+            `;
+        });
+
+        document.getElementById("totalCompra").textContent =
+            "Total: S/ " + total.toFixed(2);
+    }
+
+    // Mostrar instrucciones según el método de pago
+    document.querySelectorAll('input[name="metodoPago"]').forEach(opcion => {
+
+        opcion.addEventListener("change", function() {
+
+            instrucciones.classList.remove("oculto");
+
+            if (this.value === "Yape") {
+
+                instrucciones.innerHTML = `
+                    <div class="text-center">
+                        <h4>📱 Paga con Yape</h4>
+                        <p>Escanea el siguiente código QR:</p>
+
+                        <img src="img/qr-yape.png"
+                             alt="QR de Yape"
+                             style="width:220px; max-width:100%;">
+
+                        <h3 class="text-success mt-3">
+                            S/ ${total.toFixed(2)}
+                        </h3>
+
+                        <p>Después de pagar, adjunta tu comprobante:</p>
+
+                        <div class="text-start mt-3">
+                            <label class="form-label">Comprobante de Yape</label>
+
+                            <input type="file"
+                                   id="comprobanteYape"
+                                   class="form-control"
+                                   accept="image/png,image/jpeg,image/webp"
+                                   required>
+
+                            <small class="text-muted">
+                                JPG, PNG o WEBP. Máximo 2 MB.
+                            </small>
+                        </div>
+                    </div>
+                `;
+
+            } else if (this.value === "Plin") {
+
+                instrucciones.innerHTML = `
+                    <h5>📲 Pago con Plin</h5>
+                    <p>En una integración real se mostrarán las instrucciones oficiales de pago.</p>
+                `;
+
+            } else if (this.value === "Tarjeta") {
+
+                instrucciones.innerHTML = `
+                    <h5>💳 Pago con tarjeta</h5>
+                    <p>La tienda utilizará una pasarela autorizada para procesar tarjetas de forma segura.</p>
+                    <p class="mb-0">No ingreses datos bancarios en esta demostración.</p>
+                `;
+
+            } else if (this.value === "Transferencia") {
+
+                instrucciones.innerHTML = `
+                    <h5>🏦 Transferencia bancaria</h5>
+                    <p>Aquí se mostrarán los datos bancarios oficiales del negocio cuando se configure.</p>
+                `;
+            }
+
+        });
+
+    });
+
+    // Registrar pedido en Supabase
+    formulario.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        if (carrito.length === 0) {
+            alert("Tu carrito está vacío.");
+            return;
+        }
+
+        const seleccionado = document.querySelector(
+            'input[name="metodoPago"]:checked'
+        );
+
+        if (!seleccionado) {
+            alert("Selecciona un método de pago.");
+            return;
+        }
+
+        const metodo = seleccionado.value;
+
+        let archivo = null;
+        let rutaComprobante = null;
+
+        if (metodo === "Yape") {
+
+            const campoArchivo = document.getElementById("comprobanteYape");
+
+            if (!campoArchivo || !campoArchivo.files.length) {
+                alert("Debes adjuntar tu comprobante de Yape.");
+                return;
+            }
+
+            archivo = campoArchivo.files[0];
+
+            const tiposPermitidos = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            if (!tiposPermitidos.includes(archivo.type)) {
+                alert("Selecciona una imagen JPG, PNG o WEBP.");
+                return;
+            }
+
+            if (archivo.size > 2 * 1024 * 1024) {
+                alert("La imagen no debe superar los 2 MB.");
+                return;
+            }
+        }
+
+        botonConfirmar.disabled = true;
+        botonConfirmar.textContent = "Registrando pedido...";
+
+        try {
+
+            // Agrupar productos repetidos y calcular cantidades.
+            const agrupados = {};
+
+            carrito.forEach(producto => {
+
+                const id = Number(producto.id);
+
+                if (!Number.isInteger(id) || id <= 0) {
+                    throw new Error(
+                        "Uno de los productos no tiene un ID válido. Vuelve a agregarlo al carrito."
+                    );
+                }
+
+                if (!agrupados[id]) {
+                    agrupados[id] = {
+                        id: id,
+                        cantidad: 0
+                    };
+                }
+
+                agrupados[id].cantidad++;
+            });
+
+            const productosPedido = Object.values(agrupados);
+
+            // Subir comprobante al bucket privado.
+            if (metodo === "Yape") {
+
+                const extensiones = {
+                    "image/jpeg": "jpg",
+                    "image/png": "png",
+                    "image/webp": "webp"
+                };
+
+                const nombreArchivo =
+                    Date.now() + "-" +
+                    Math.random().toString(36).substring(2) +
+                    "." + extensiones[archivo.type];
+
+                rutaComprobante = "pedidos/" + nombreArchivo;
+
+                const { error: errorSubida } =
+                    await supabaseClient.storage
+                        .from("comprobantes")
+                        .upload(rutaComprobante, archivo, {
+                            contentType: archivo.type,
+                            upsert: false
+                        });
+
+                if (errorSubida) {
+                    throw errorSubida;
+                }
+            }
+
+            // Datos del comprador.
+            const cliente = {
+                nombres: document.getElementById("nombres").value.trim(),
+                apellidos: document.getElementById("apellidos").value.trim(),
+                dni: document.getElementById("dni").value.trim(),
+                celular: document.getElementById("celular").value.trim(),
+                direccion: document.getElementById("direccion").value.trim(),
+                ciudad: document.getElementById("ciudad").value.trim(),
+                correo: document.getElementById("correo").value.trim()
+            };
+
+            // Registrar cliente, pedido, detalles y pago.
+            const { data, error } = await supabaseClient.rpc(
+                "crear_pedido",
+                {
+                    p_cliente: cliente,
+                    p_productos: productosPedido,
+                    p_metodo_pago: metodo,
+                    p_comprobante_url: rutaComprobante
+                }
+            );
+
+            if (error) {
+                throw error;
+            }
+
+            if (!data || !data.numero_pedido) {
+                throw new Error("Supabase no devolvió el número del pedido.");
+            }
+
+            // Limpiar carrito después del registro exitoso.
+            localStorage.removeItem("carrito");
+            localStorage.removeItem("totalCompra");
+            localStorage.removeItem("pedidoPendiente");
+
+            // Mostrar confirmación.
+            document.querySelector(".panel").innerHTML = `
+
+                <div class="text-center py-5">
+
+                    <h1 class="text-success">✅</h1>
+
+                    <h2>¡Pedido registrado correctamente!</h2>
+
+                    <p class="lead mt-3">
+                        Hemos recibido tu solicitud de compra.
+                    </p>
+
+                    <div class="alert alert-warning mt-4">
+                        <h5>Pendiente de verificación</h5>
+                        Tu pago todavía debe ser verificado por el administrador.
+                    </div>
+
+                    <h5>Número de pedido:</h5>
+
+                    <h4 class="text-primary">
+                        ${data.numero_pedido}
+                    </h4>
+
+                    <p>Método de pago: ${metodo}</p>
+
+                    <h3 class="text-success">
+                        Total: S/ ${Number(data.total).toFixed(2)}
+                    </h3>
+
+                    <a href="index.html" class="btn btn-primary mt-3">
+                        Volver a la tienda
+                    </a>
+
+                </div>
+            `;
+
+        } catch (error) {
+
+            console.error("Error al registrar pedido:", error);
+
+            alert(
+                "No se pudo registrar el pedido.\n\nDetalle: " +
+                (error.message || "Error desconocido")
+            );
+
+            botonConfirmar.disabled = false;
+            botonConfirmar.textContent = "Confirmar pedido";
+        }
+
+    });
+
+    mostrarResumen();
+
+</script>
+
+</body>
+</html>

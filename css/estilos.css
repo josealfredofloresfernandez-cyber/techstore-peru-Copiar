@@ -1,0 +1,88 @@
+/* Fuente */
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background:#f4f4f4;
+}
+
+/* Navbar */
+.navbar-brand{
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* Banner */
+section.bg-primary{
+    background: linear-gradient(135deg,#0d6efd,#003b8b) !important;
+    padding:80px 0;
+}
+
+/* Tarjetas */
+.card{
+    transition:0.3s;
+    border:none;
+    border-radius:15px;
+    overflow:hidden;
+}
+
+.card:hover{
+    transform:translateY(-10px);
+    box-shadow:0px 10px 20px rgba(0,0,0,.2);
+}
+
+/* Imagen */
+.card img{
+    height:220px;
+    object-fit:cover;
+}
+
+/* Precio */
+.precio{
+    color:#0d6efd;
+    font-size:24px;
+    font-weight:bold;
+}
+
+/* Botón */
+.btn-primary{
+    border-radius:30px;
+}
+
+/* Footer */
+footer{
+    margin-top:60px;
+}
+.carousel img{
+    height:500px;
+    object-fit:cover;
+}
+
+h2{
+    font-weight:bold;
+    color:#003b8b;
+}
+
+.card-body h4{
+    font-weight:bold;
+}
+
+.card-body p{
+    text-align:justify;
+}
+
+.card{
+    animation: aparecer .5s;
+}
+
+@keyframes aparecer{
+
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+
+}
